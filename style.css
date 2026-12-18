@@ -1,0 +1,645 @@
+/* ==========================================================================
+   صار جديدًا — invitation site
+   --------------------------------------------------------------------------
+   1. Fonts
+   2. Palette and timing      <- the colours and the animation timings live here
+   3. Page frame
+   4. The card
+   5. The sealed envelope
+   6. The invitation text
+   7. Snow and stars
+   8. Below the card
+   9. Wider screens
+   10. Reduced motion
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. FONTS
+   Amiri carries the invitation itself; Cairo carries the small labels and
+   the details below the card. Both are bundled in assets/fonts and work
+   offline.
+   ========================================================================== */
+
+@font-face {
+    font-family: 'Amiri';
+    src: url('assets/fonts/Amiri-400.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Amiri';
+    src: url('assets/fonts/Amiri-700.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Cairo';
+    src: url('assets/fonts/Cairo-var.woff2') format('woff2');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+
+/* ==========================================================================
+   2. PALETTE AND TIMING
+   Change a colour once here and it changes everywhere it is used.
+   ========================================================================== */
+
+:root {
+    /* --- the card --- */
+    --panel: #450203;              /* the red panel the envelope sits on */
+    --panel-top: #6d0f12;          /* the lit top of that panel */
+    --panel-mid: #510608;
+    --panel-low: #3d0204;
+    --panel-deep: #2c0002;         /* the dark band behind the card */
+    --edge: #c39a52;               /* the gold border around the card */
+    --edge-soft: rgba(233, 159, 23, 0.26);  /* the second hairline inside it */
+    --glow: rgba(255, 178, 108, 0.12);       /* the warm light in the middle */
+
+    /* --- the gold lettering --- */
+    --gold: #d6ae70;               /* دعوة, the verse reference */
+    --gold-bright: #f2d49b;        /* the event name */
+    --gold-line: #cf9f5d;          /* the rule and the stars */
+    --gold-shine-1: #d3a962;       /* the slow sheen across the name */
+    --gold-shine-2: #fbeecd;
+    --gold-shine-3: #e3bd7d;
+    --gold-shine-4: #fdf1d4;
+
+    /* --- the invitation text --- */
+    --cream: #f8ecd8;
+    --cream-soft: rgba(248, 236, 216, 0.72);
+    --cream-dim: rgba(248, 236, 216, 0.86);
+
+    /* --- the envelope --- */
+    --paper-top: #fdf5e6;
+    --paper-mid: #f2e0bd;
+    --paper-low: #dcc298;
+    --flap-top: #fdf6e8;
+    --flap-low: #dfc49c;
+    --seal-hot: #c62f33;
+    --seal-red: #93171b;
+    --seal-deep: #61090d;
+
+    /* --- the page around the card --- */
+    --page: #2c0002;
+--ink: #f8ecd8;
+--ink-soft: rgba(248, 236, 216, 0.72);
+--hairline: rgba(248, 236, 216, 0.15);
+    --pad: 24px;                   /* the white margin around the card */
+
+    /* --- timing --- */
+    --flap-time: 0.66s;            /* the flap swinging open */
+    --fade-time: 0.5s;             /* the envelope fading out, the text fading in */
+    --rise-time: 0.6s;             /* how long each line takes to settle */
+    --stagger-start: 0.36s;        /* wait before the first line appears */
+    --stagger-step: 0.08s;         /* gap between one line and the next */
+}
+
+
+/* ==========================================================================
+   3. PAGE FRAME
+   ========================================================================== */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: 'Cairo', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+}
+
+[hidden] { display: none !important; }
+
+
+.page :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+
+/* ==========================================================================
+   4. THE CARD
+   ========================================================================== */
+.page {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.band {
+    margin: 0;
+    padding: 0;
+    background: none;
+}
+
+
+.invite {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100svh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+    background: var(--panel);
+    box-shadow: none;
+}
+
+/* the thin second hairline inside the gold border */
+.invite::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    z-index: 4;
+    border: 1px solid var(--edge-soft);
+    border-radius: 2px;
+    pointer-events: none;
+}
+
+/* the artwork, fading into the panel underneath it */
+.scene { position: relative; display: block; }
+
+.scene img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 976 / 608;
+    object-fit: cover;
+}
+
+.scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(69, 2, 3, 0) 58%, rgba(69, 2, 3, 0.55) 84%, var(--panel) 100%);
+    pointer-events: none;
+}
+
+
+/* ==========================================================================
+   5. THE SEALED ENVELOPE
+   ========================================================================== */
+
+.stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 34px 22px 36px;
+    border-top: 1px solid rgba(195, 154, 82, 0.55);
+    background: radial-gradient(120% 85% at 50% -12%, var(--panel-top) 0%, var(--panel-mid) 40%, var(--panel-low) 74%, var(--panel-deep) 100%);
+    color: var(--cream);
+    text-align: center;
+    overflow: hidden;
+}
+
+/* the warm glow behind the envelope */
+.stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(58% 44% at 50% 52%, var(--glow), rgba(255, 178, 108, 0) 72%);
+    pointer-events: none;
+}
+
+/* the whole stage is the tap target while the envelope is sealed */
+.open-button {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    width: 100%;
+    margin: 0;
+    padding: 0 16px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity var(--fade-time) ease 0.1s, visibility 0s linear 0.1s;
+}
+
+/* once it is opened the button steps away: it fades, then it stops taking taps */
+.open-button:disabled {
+    opacity: 0;
+    visibility: hidden;
+    cursor: default;
+    transition: opacity var(--fade-time) ease 0.42s, visibility 0s linear 0.95s;
+}
+
+.open-button:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -6px; }
+
+.envelope {
+    position: relative;
+    display: block;
+    width: min(88%, 330px);
+    aspect-ratio: 320 / 200;
+    perspective: 900px;
+    filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.5));
+}
+
+.envelope-body { position: absolute; inset: 0; display: block; }
+.envelope-body svg { display: block; width: 100%; height: 100%; }
+
+/* the flap turns on its top edge */
+.envelope-flap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 62%;
+    display: block;
+    transform-origin: top center;
+    transition: transform var(--flap-time) cubic-bezier(0.34, 1.1, 0.5, 1);
+}
+
+.envelope-flap svg { display: block; width: 100%; height: 100%; }
+
+.open-button:disabled .envelope-flap { transform: rotateX(-172deg); }
+
+/* the wax seal on the point of the flap */
+.seal {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+    color: #f3d5a0;
+    background: radial-gradient(circle at 34% 26%, var(--seal-hot) 0%, var(--seal-red) 46%, var(--seal-deep) 100%);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(232, 190, 120, 0.55), inset 0 0 14px rgba(0, 0, 0, 0.4);
+}
+
+.seal-star { width: 22px; height: 22px; }
+
+.hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--cream-dim);
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.hint-star {
+    width: 10px;
+    height: 10px;
+    color: #e6c893;
+    animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.1); }
+}
+
+
+/* ==========================================================================
+   6. THE INVITATION TEXT
+   It sits in the panel the whole time; the envelope simply covers it until
+   it is opened. Each line arrives one after the other.
+   ========================================================================== */
+
+.letter {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    direction: rtl;
+    font-family: 'Amiri', serif;
+}
+
+.stage .letter > * {
+    transition: opacity var(--fade-time) ease, transform var(--rise-time) cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.stage:not(.is-open) .letter > * {
+    opacity: 0;
+    transform: translateY(12px);
+}
+
+.stage.is-open .letter > * { opacity: 1; transform: none; }
+
+.stage.is-open .letter > :nth-child(1) { transition-delay: calc(var(--stagger-start) + 0 * var(--stagger-step)); }
+.stage.is-open .letter > :nth-child(2) { transition-delay: calc(var(--stagger-start) + 1 * var(--stagger-step)); }
+.stage.is-open .letter > :nth-child(3) { transition-delay: calc(var(--stagger-start) + 2 * var(--stagger-step)); }
+.stage.is-open .letter > :nth-child(4) { transition-delay: calc(var(--stagger-start) + 3 * var(--stagger-step)); }
+.stage.is-open .letter > :nth-child(5) { transition-delay: calc(var(--stagger-start) + 4 * var(--stagger-step)); }
+.stage.is-open .letter > :nth-child(6) { transition-delay: calc(var(--stagger-start) + 5 * var(--stagger-step)); }
+.stage.is-open .letter > :nth-child(7) { transition-delay: calc(var(--stagger-start) + 6 * var(--stagger-step)); }
+.stage.is-open .letter > :nth-child(8) { transition-delay: calc(var(--stagger-start) + 7 * var(--stagger-step)); }
+.stage.is-open .letter > :nth-child(9) { transition-delay: calc(var(--stagger-start) + 8 * var(--stagger-step)); }
+
+.kicker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin: 0 0 4px;
+    color: var(--gold);
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.kicker-star { width: 8px; height: 8px; }
+
+.name {
+    margin: 0;
+    color: var(--gold-bright);
+    font-family: 'Amiri', serif;
+    font-size: 41px;
+    font-weight: 700;
+    line-height: 1.42;
+}
+
+/* the gold itself, with a slow sheen moving across it */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .name {
+        background-image: linear-gradient(98deg, var(--gold-shine-1) 0%, var(--gold-shine-2) 26%, var(--gold-shine-3) 48%, var(--gold-shine-4) 66%, var(--gold-shine-1) 100%);
+        background-size: 240% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+        animation: sheen 11s ease-in-out infinite;
+    }
+}
+
+@keyframes sheen {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.verse {
+    margin: 8px 0 0;
+    max-width: 21ch;
+    color: var(--cream);
+    font-family: 'Amiri', serif;
+    font-size: 21px;
+    line-height: 1.95;
+}
+
+.verse-ref {
+    margin: 2px 0 0;
+    color: var(--gold);
+    font-family: 'Cairo', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 18px 0 16px;
+    color: var(--gold-line);
+}
+
+.rule span {
+    display: block;
+    width: 52px;
+    height: 1px;
+    background: linear-gradient(to left, rgba(207, 159, 93, 0), var(--gold-line));
+}
+
+.rule span:last-child { transform: scaleX(-1); }
+
+.rule-star { width: 13px; height: 13px; }
+
+.date {
+    margin: 0;
+    color: var(--cream);
+    font-family: 'Amiri', serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.75;
+}
+
+.time {
+    margin: 0;
+    color: #e6c893;
+    font-family: 'Amiri', serif;
+    font-size: 17px;
+    line-height: 1.85;
+}
+
+.venue {
+    margin: 16px 0 0;
+    color: var(--cream);
+    font-family: 'Amiri', serif;
+    font-size: 17px;
+    line-height: 1.8;
+}
+
+.district {
+    margin: 0;
+    color: var(--cream-soft);
+    font-family: 'Cairo', sans-serif;
+    font-size: 12.5px;
+    line-height: 1.9;
+}
+
+
+/* ==========================================================================
+   7. SNOW AND STARS
+   Four flakes drift down over the panel. The star sits on the seam between
+   the artwork and the panel.
+   ========================================================================== */
+
+.join-star {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    z-index: 3;
+    width: 21px;
+    height: 21px;
+    transform: translateX(-50%);
+    color: #ecc78a;
+    filter: drop-shadow(0 0 7px rgba(255, 198, 128, 0.55));
+}
+
+.join-star svg { display: block; width: 100%; height: 100%; }
+
+.flake {
+    position: absolute;
+    top: -26px;
+    color: #ecc78a;
+    opacity: 0;
+    pointer-events: none;
+    animation: fall linear infinite;
+}
+
+.flake svg { display: block; width: 100%; height: 100%; }
+.flake svg g { stroke-width: 0.9; }
+
+.flake-1 { left: 9%;  width: 12px; height: 12px; animation-duration: 19s; animation-delay: 0s; }
+.flake-2 { left: 27%; width: 8px;  height: 8px;  animation-duration: 24s; animation-delay: 4s; }
+.flake-3 { right: 13%; width: 10px; height: 10px; animation-duration: 21s; animation-delay: 8s; }
+.flake-4 { right: 31%; width: 7px;  height: 7px;  animation-duration: 26s; animation-delay: 12s; }
+
+@keyframes fall {
+    0% { opacity: 0; transform: translateY(0) rotate(0deg); }
+    12% { opacity: 0.3; }
+    80% { opacity: 0.22; }
+    100% { opacity: 0; transform: translateY(400px) rotate(150deg); }
+}
+
+
+/* ==========================================================================
+   8. BELOW THE CARD
+   The details and the closing line, shown once the invitation is open.
+   ========================================================================== */
+
+.details { font-family: 'Cairo', sans-serif; }
+
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.group-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+}
+
+.group-label {
+    margin: 0;
+    color: var(--ink-soft);
+    font: inherit;
+}
+
+.group-heading {
+    margin: 0;
+    font-family: 'Cairo', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+/* label on the right, value on the left, a hairline between rows */
+.facts {
+    --label-col: min(112px, 32%);
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+.facts > div {
+    display: grid;
+    grid-template-columns: var(--label-col) minmax(0, 1fr);
+    padding: 12px 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.facts > div:last-child { border-bottom: 0; }
+
+.facts dt {
+    padding-inline-end: 16px;
+ color: var(--gold);    font-weight: 600;
+}
+
+.facts dd { margin: 0; }
+
+.details p {
+    margin: 0;
+    line-height: 24px;
+    text-wrap: pretty;
+}
+
+.link {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--ink-faint);
+}
+
+.link:hover { text-decoration-color: currentColor; }
+
+.closing {
+    margin: 0;
+    color: var(--ink-soft);
+}
+
+
+/* ==========================================================================
+   9. WIDER SCREENS
+   ========================================================================== */
+
+@media (min-width: 768px) {
+    .band { padding: 34px 20px; }
+    .invite { max-width: 680px; }
+
+    .details,
+    .closing {
+        width: 100%;
+        max-width: 680px;
+        margin-inline: auto;
+    }
+
+    .stage { padding: 42px 34px 44px; }
+
+    .name { font-size: 54px; }
+    .verse { font-size: 25px; max-width: 24ch; }
+    .verse-ref { font-size: 13.5px; }
+    .date { font-size: 25px; }
+    .time { font-size: 19px; }
+    .venue { font-size: 19px; }
+    .district { font-size: 13.5px; }
+
+    .envelope { width: 380px; }
+    .seal { width: 62px; height: 62px; }
+
+    .rule { margin: 22px 0 20px; }
+    .rule span { width: 68px; }
+}
+
+
+/* ==========================================================================
+   10. REDUCED MOTION
+   Anyone who asks their phone for less motion gets the same page, quietly.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .stage .letter > *,
+    .open-button,
+    .envelope-flap {
+        transition-duration: 1ms !important;
+        transition-delay: 0s !important;
+    }
+
+    .flake, .hint-star, .name { animation: none !important; }
+    .flake { opacity: 0.25; }
+}
