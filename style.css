@@ -125,7 +125,6 @@ body {
 
 [hidden] { display: none !important; }
 
-
 .page :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 
@@ -400,7 +399,7 @@ body {
 
 .verse {
     margin: 8px 0 0;
-    max-width: 21ch;
+    max-width: 210ch;
     color: var(--cream);
     font-family: 'Amiri', serif;
     font-size: 21px;
@@ -550,7 +549,7 @@ body {
 
 /* label on the right, value on the left, a hairline between rows */
 .facts {
-    --label-col: min(112px, 32%);
+    --label-col: min(1500px, 32%);
     display: flex;
     flex-direction: column;
     margin: 0;
@@ -558,7 +557,7 @@ body {
 
 .facts > div {
     display: grid;
-    grid-template-columns: var(--label-col) minmax(0, 1fr);
+   grid-template-columns: max-content minmax(0, 1fr);
     padding: 12px 0;
     border-bottom: 1px solid var(--hairline);
 }
@@ -592,8 +591,32 @@ body {
     margin: 0;
     color: var(--ink-soft);
 }
+/* Bulletproof reveal animation when .details is shown (no :has() needed) */
+@keyframes riseIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
 
+.details .group-head,
+.facts > div,
+.closing {
+    animation: riseIn var(--rise-time) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
 
+/* Stagger each row so they arrive one after the other */
+.details .group-head { animation-delay: 0.9s; }
+.facts > div:nth-child(1) { animation-delay: 1.0s; }
+.facts > div:nth-child(2) { animation-delay: 1.08s; }
+.facts > div:nth-child(3) { animation-delay: 1.16s; }
+.facts > div:nth-child(4) { animation-delay: 1.24s; }
+.facts > div:nth-child(5) { animation-delay: 1.32s; }
+.closing { animation-delay: 1.4s; }
 /* ==========================================================================
    9. WIDER SCREENS
    ========================================================================== */
