@@ -549,7 +549,7 @@ body {
 
 /* label on the right, value on the left, a hairline between rows */
 .facts {
-    --label-col: min(180px, 32%);
+    --label-col: min(180px, 50%);
     display: flex;
     flex-direction: column;
     margin: 0;
